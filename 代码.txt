@@ -1,0 +1,79 @@
+import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+import numpy as np
+
+# 设置绘图风格 (仿医学影像风格)
+fig, ax = plt.subplots(figsize=(6, 8))
+ax.set_xlim(0, 10)
+ax.set_ylim(0, 14)
+ax.axis('off')  # 隐藏坐标轴
+
+# 1. 绘制脊柱 (L1 - L5)
+vertebrae_height = 1.2
+vertebrae_width = 1.8
+start_y = 12
+gap = 0.3
+
+# 脊柱中心 X 坐标
+spine_x = 5
+
+for i in range(5):
+    # L1 到 L5 的位置
+    y_pos = start_y - i * (vertebrae_height + gap)
+    # 绘制椎体
+    rect = patches.FancyBboxPatch((spine_x - vertebrae_width/2, y_pos - vertebrae_height), 
+                                  vertebrae_width, vertebrae_height,
+                                  boxstyle="round,pad=0.05", 
+                                  ec="black", fc="#e0e0e0", lw=1.5)
+    ax.add_patch(rect)
+    # 标注椎体名称
+    ax.text(spine_x, y_pos - vertebrae_height/2, f"L{i+1}", 
+            ha='center', va='center', fontsize=10, color='gray')
+
+# 2. 绘制骨盆轮廓 (示意)
+pelvis_x = np.linspace(2, 8, 100)
+pelvis_y = 2.5 + 0.5 * np.sin(np.pi * (pelvis_x - 2) / 6)
+ax.plot(pelvis_x, pelvis_y, color='black', linewidth=1, linestyle='--')
+ax.text(8.2, 3, "Pelvic Brim", fontsize=9, style='italic')
+
+# 3. 绘制扩张的输尿管 (Ureter) - 模拟 Grade IV/V
+# 使用贝塞尔曲线模拟弯曲和扩张
+path_x = [3.5, 3.2, 4.0, 3.5]
+path_y = [7.5, 5.0, 3.5, 1.5]
+# 简单的管状结构模拟
+ureter_outline = patches.Polygon([[3.4, 8], [3.0, 5], [3.2, 2.5], [3.8, 1.5], # 左边缘
+                                  [4.8, 1.5], [4.5, 3.0], [4.0, 5], [3.8, 8]], # 右边缘
+                                  closed=True, fc="#aaccff", ec="#004488", alpha=0.6)
+ax.add_patch(ureter_outline)
+ax.text(3.6, 8.2, "Dilated Ureter", ha='center', fontsize=10, color='#004488', fontweight='bold')
+
+# --- 关键测量标注 ---
+
+# 4. 标注 B: L1上缘 到 L3下缘
+l1_top = start_y
+l3_bottom = start_y - 2 * (vertebrae_height + gap) - vertebrae_height
+
+# 画竖线
+ax.annotate('', xy=(7, l1_top), xytext=(7, l3_bottom),
+            arrowprops=dict(arrowstyle='<->', color='red', lw=2))
+# 添加虚线辅助线
+ax.plot([spine_x + vertebrae_width/2, 7], [l1_top, l1_top], 'k--', lw=0.5, alpha=0.5)
+ax.plot([spine_x + vertebrae_width/2, 7], [l3_bottom, l3_bottom], 'k--', lw=0.5, alpha=0.5)
+# 标注文字 B
+ax.text(7.2, (l1_top + l3_bottom)/2, "B (L1-L3 Distance)", va='center', color='red', fontsize=11, fontweight='bold')
+
+# 5. 标注 A: 盆腔内输尿管最宽处
+max_ureter_y = 2.0 # 假设最宽处高度
+ureter_left_x = 3.65
+ureter_right_x = 4.7
+ax.annotate('', xy=(ureter_left_x, max_ureter_y), xytext=(ureter_right_x, max_ureter_y),
+            arrowprops=dict(arrowstyle='<->', color='red', lw=2))
+ax.text(4.2, max_ureter_y - 0.5, "A (Max Width)", ha='center', color='red', fontsize=11, fontweight='bold')
+
+# 6. 显示公式
+ax.text(5, 13.5, r"$UDR = \frac{A}{B}$", fontsize=18, ha='center', color='black', 
+        bbox=dict(facecolor='white', edgecolor='black', boxstyle='round,pad=0.5'))
+
+plt.title("Schematic of Ureteral Diameter Ratio (UDR) Measurement", fontsize=12)
+plt.tight_layout()
+plt.show()
